@@ -310,10 +310,16 @@
 
   /* ---------------- 문제 만들기 ---------------- */
   function choicesFor(ans) {
+    var deltas = ans >= 20
+      ? [1, -1, 2, -2, 10, -10]
+      : (ans >= 10 ? [1, -1, 2, -2, 10, -10] : [1, -1, 2, -2, 3, -3]);
     var set = [ans];
-    var cands = shuffle([ans + 1, ans - 1, ans + 2, ans - 2, ans + 10, ans - 10, ans + 3]).filter(function (v) {
-      return v >= 0 && v <= 99 && set.indexOf(v) < 0;
+    var cands = [];
+    deltas.forEach(function (d) {
+      var v = ans + d;
+      if (v >= 0 && v <= 99 && cands.indexOf(v) < 0) cands.push(v);
     });
+    shuffle(cands);
     while (set.length < 3 && cands.length) {
       var v = cands.pop();
       if (set.indexOf(v) < 0) set.push(v);

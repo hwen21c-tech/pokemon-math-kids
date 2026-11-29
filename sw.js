@@ -1,5 +1,5 @@
 /* 포켓몬 기초산수 서비스워커 — 앱 셸 오프라인 캐시 */
-var CACHE = 'pokemon-math-kids-v1';
+var CACHE = 'pokemon-math-kids-v2';
 var SHELL = [
   './',
   './index.html',
