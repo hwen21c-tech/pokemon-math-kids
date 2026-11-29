@@ -498,6 +498,7 @@ strong { font-weight: 800; }
 }
 .ws-tools button:active { transform: translateY(2px); box-shadow: none; }
 .ws-tools button.pulse { animation: glowPulse .8s ease-in-out 2; }
+.ws-tools button:disabled { opacity: .45; box-shadow: none; cursor: default; }
 .ws-tools button[data-tool="break"] { background: var(--amber-soft); border-color: #efc46a; color: #a86c05; font-weight: 900; }
 .ws-tools button[data-tool="undo"] { background: #eef4e9; border-color: #c4dabb; color: var(--green-deep); }
 .btn-check.pulse { animation: glowPulse .8s ease-in-out 2; }

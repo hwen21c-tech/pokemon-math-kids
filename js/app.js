@@ -1003,6 +1003,9 @@
         html += '<button type="button" data-tool="reset">🔄 처음으로</button>';
         tools.innerHTML = html;
         box.appendChild(tools);
+        if (session.solved) {
+          $$('#workspace .ws-tools button').forEach(function (b) { b.disabled = true; });
+        }
         $$('#workspace .ws-tools button').forEach(function (b) {
           b.addEventListener('click', function () {
             if (b.dataset.tool === 'reset') resetWorkspace();
@@ -1022,6 +1025,9 @@
           else undo();
         });
       });
+      if (session.solved) {
+        $$('#workspace .ws-tools button').forEach(function (b) { b.disabled = true; });
+      }
     }
     updateReadout();
   }
@@ -1362,6 +1368,7 @@
     renderDots($('#play-dots'));
     renderToday();
     refreshLiveBig();
+    $$('#workspace .ws-tools button').forEach(function (b) { b.disabled = true; });
 
     var q = $('#eq-q');
     if (q) { q.textContent = String(p.answer); q.classList.add('done'); }
