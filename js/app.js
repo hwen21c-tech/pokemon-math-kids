@@ -1042,6 +1042,10 @@
     var p = session.p;
     var box = $('#answers');
     box.innerHTML = '';
+    var cap = document.createElement('p');
+    cap.className = 'answer-cap';
+    cap.textContent = p.mode === 'choices' ? '정답을 골라 보세요!' : '만든 수를 확인해 보세요!';
+    box.appendChild(cap);
     if (p.mode === 'choices') {
       choicesFor(p.answer).forEach(function (v) {
         var b = document.createElement('button');

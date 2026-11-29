@@ -530,6 +530,14 @@ strong { font-weight: 800; }
 
 /* ---------------- 정답 ---------------- */
 .answer-area { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.answer-cap {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  margin-bottom: 1px;
+}
 .tile {
   padding: 16px 4px;
   border-radius: 18px;
@@ -733,10 +741,18 @@ strong { font-weight: 800; }
 }
 
 @media (min-width: 768px) {
-  .play-body { grid-template-columns: 1.15fr .85fr; align-items: start; gap: 16px; }
-  .play-side { position: sticky; top: 10px; }
+  .play-body { grid-template-columns: minmax(0, 1fr) 330px; align-items: start; gap: 16px; }
+  .play-side {
+    position: sticky; top: 10px;
+    background: var(--paper);
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 12px;
+    box-shadow: var(--shadow-m);
+  }
+  .answer-area { gap: 8px; }
+  .tile { padding: 18px 4px; font-size: clamp(26px, 4vw, 34px); }
   .answer-area { gap: 10px; }
-  .tile { padding: 22px 4px; }
   .workspace { gap: 14px; }
   .frame { grid-template-columns: repeat(5, clamp(34px, 4.6vw, 48px)); grid-auto-rows: clamp(34px, 4.6vw, 48px); }
 }
