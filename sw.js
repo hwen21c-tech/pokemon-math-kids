@@ -1,5 +1,5 @@
 /* 포켓몬 기초산수 서비스워커 — 앱 셸 오프라인 캐시 */
-var CACHE = 'pokemon-math-kids-v3';
+var CACHE = 'pokemon-math-kids-v4';
 var SHELL = [
   './',
   './index.html',
@@ -47,6 +47,22 @@ self.addEventListener('fetch', function (event) {
         return res;
       }).catch(function () {
         return caches.match('./index.html');
+      })
+    );
+    return;
+  }
+
+  /* 스타일·스크립트: 네트워크 우선 (고친 내용이 바로 반영되게) */
+  if (/\.(css|js)$/.test(url.pathname)) {
+    event.respondWith(
+      fetch(req).then(function (res) {
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match(req);
       })
     );
     return;
