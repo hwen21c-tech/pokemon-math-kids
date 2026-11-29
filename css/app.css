@@ -803,6 +803,42 @@ strong { font-weight: 800; }
   .teacher-img { width: 78px; height: 78px; flex-basis: 78px; }
 }
 
+/* 작은 휴대폰(360px급): 두 바구니를 나란히 두어 확인 버튼까지 한 화면에 */
+@media (max-width: 380px) {
+  :root { --cell: clamp(20px, 6.5vw, 24px); --gap: 4px; }
+  .play-top { padding: 8px 0 4px; }
+  .teacher-img { width: 58px; height: 58px; flex-basis: 58px; }
+  .teacher-bubble-row { margin-bottom: 6px; }
+  .bubble { font-size: 12px; min-height: 38px; padding: 6px 9px; }
+  .problem-card { padding: 9px 8px 8px; }
+  .prompt { font-size: 15px; }
+  .equation { margin: 5px 0 2px; gap: 4px; }
+  .equation .num, .equation .q { font-size: 22px; min-width: 34px; padding: 1px 6px; }
+  .equation .op { font-size: 18px; }
+  .workspace { flex-wrap: nowrap; gap: 6px; margin: 6px 0 2px; }
+  .frame { padding: 5px; }
+  .frame-label { font-size: 9px; padding: 1px 6px; }
+  .ws-tools button { font-size: 10px; padding: 4px 7px; }
+  .ws-readout { font-size: 11px; min-height: 15px; }
+  .hint-row { margin-top: 6px; gap: 6px; }
+  .btn-hint { padding: 7px; font-size: 12px; }
+  .btn-speak { width: 36px; flex-basis: 36px; font-size: 16px; }
+  .play-body { gap: 8px; }
+  .answer-cap { font-size: 12px; }
+  .live-answer { padding: 6px; }
+  .live-answer b { font-size: 26px; }
+  .tile { padding: 11px 3px; }
+  .action-area { margin-top: 6px; }
+  .btn-check, .btn-next { padding: 12px; font-size: 16px; }
+  .bundle-row { min-height: 46px; padding: 4px 6px; gap: 4px; }
+  .bundle { width: clamp(50px, 14vw, 66px); padding: 4px; }
+  .build-count { font-size: 14px; }
+  .build-count b { font-size: 18px; }
+  .ws-tools.big { gap: 5px; max-width: 100%; }
+  .ws-tools.big button { font-size: 11px; padding: 7px 4px; }
+  .one { width: 18px; height: 18px; }
+}
+
 /* 휴대폰 세로: 바구니·버튼이 한 화면에 */
 @media (max-width: 479px) {
   :root { --cell: clamp(28px, 7.8vw, 34px); }
