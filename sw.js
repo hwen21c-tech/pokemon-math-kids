@@ -1,5 +1,5 @@
 /* 포켓몬 기초산수 서비스워커 — 앱 셸 오프라인 캐시 */
-var CACHE = 'pokemon-math-kids-v2';
+var CACHE = 'pokemon-math-kids-v3';
 var SHELL = [
   './',
   './index.html',
@@ -9,7 +9,10 @@ var SHELL = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
-  './icons/icon-180.png'
+  './icons/icon-180.png',
+  './icons/ball-poke.svg',
+  './icons/ball-great.svg',
+  './icons/ball-ultra.svg'
 ];
 
 self.addEventListener('install', function (event) {

@@ -24,10 +24,13 @@
   ];
 
   var STAGES = {
-    1: { name: '1단계', title: '1~10 기초', sub: '수 세기 · 가르기 · 모으기', ico: '🍎', cls: 's1' },
-    2: { name: '2단계', title: '11~20 받아올림', sub: '10칸 바구니 2개로 10 만들기', ico: '🧺', cls: 's2' },
-    3: { name: '3단계', title: '20~99 큰 수', sub: '10묶음 막대 + 낱개 열매', ico: '🎋', cls: 's3' }
+    1: { name: '1단계', title: '1~10 기초', sub: '수 세기 · 가르기 · 모으기', ico: '🔴', cls: 's1' },
+    2: { name: '2단계', title: '11~20 받아올림·내림', sub: '10칸 바구니 2개로 더하기·빼기', ico: '🔵', cls: 's2' },
+    3: { name: '3단계', title: '20~99 큰 수', sub: '10묶음 몬스터볼 + 낱개 몬스터볼', ico: '⚫', cls: 's3' }
   };
+
+  /* 단계별 몬스터볼: 1단계 몬스터볼 · 2단계 슈퍼볼 · 3단계 하이퍼볼 */
+  var BALL_BY_STAGE = { 1: 'poke', 2: 'great', 3: 'ultra' };
 
   var ART = function (id) {
     return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/' + id + '.png';
@@ -373,7 +376,7 @@
       bubble: n + '개가 될 때까지 하나씩 담아 보자!',
       hint: '하나, 둘, 셋… 소리 내어 세면서 담으면 실수하지 않아.',
       hintSpeech: '하나, 둘, 셋. 소리 내어 세면서 담아 보자.',
-      ws: { type: 'frame', frames: [emptyFrame()], labels: ['바구니'], interactive: 'add' }
+      ws: { type: 'frame', frames: [emptyFrame()], labels: ['바구니'], interactive: 'add', limit: [n] }
     };
     p.hintSteps = function () {
       var q = [];
@@ -507,7 +510,8 @@
         frames: [cells(a, 'base'), emptyFrame()],
         labels: ['첫째 바구니', '둘째 바구니'],
         interactive: 'add',
-        needFill: true
+        needFill: true,
+        limit: [10, rest]
       }
     };
     p.hintSteps = function () {
@@ -558,7 +562,8 @@
         frames: [cells(10, 'base'), cells(ones, 'base')],
         labels: ['십 바구니 (10)', '낱개 바구니'],
         interactive: 'add',
-        needFill: false
+        needFill: false,
+        limit: [10, ones + b]
       }
     };
     p.hintSteps = function () {
@@ -585,59 +590,61 @@
     if (fixedRm) { rm = fixedRm; }
     else if (ones <= 7 && Math.random() < 0.72) { rm = rnd(ones + 1, Math.min(9, ones + 6)); }
     else { rm = rnd(1, Math.max(1, ones)); }
+    rm = Math.min(rm, total);
     var ans = total - rm;
     var borrow = rm > ones;
     var p = {
       stage: 2, kind: 'sub20', mode: 'build', answer: ans,
       prompt: total + ' - ' + rm + ' 는 얼마일까요?',
-      speech: total + ' 빼기 ' + rm + '은 얼마일까요?',
+      speech: total + ' 빼기 ' + rm + '은 얼마일까요?' + (borrow ? ' 낱개로는 ' + rm + '개를 다 못 빼니, 십을 풀어서 빼 봐.' : ' 낱개 바구니에서 ' + rm + '개만 빼 보자.'),
       equation: '<span class="num a">' + total + '</span><span class="op">-</span><span class="num b">' + rm + '</span><span class="op">=</span><span class="q" id="eq-q">?</span>',
       bubble: borrow
-        ? '낱개 ' + ones + '개로는 ' + rm + '개를 못 빼. 낱개를 다 빼고 십을 풀어 보자!'
-        : '낱개 바구니에서 ' + rm + '개를 하나씩 빼 보자!',
+        ? '낱개가 ' + ones + '개뿐이라 ' + rm + '개를 다 못 빼. 낱개를 다 빼고, 십을 몬스터볼 10개로 풀어서 빼 보자!'
+        : '낱개 몬스터볼 ' + ones + '개에서 ' + rm + '개만 빼면 돼! 십은 건드리지 말고 하나씩 눌러 보자.',
       hint: borrow
-        ? '낱개 ' + ones + '개를 먼저 다 빼면 10. 그다음 십을 낱개 10개로 풀어서 ' + (rm - ones) + '개를 빼면 ' + ans + '!'
-        : '낱개 바구니에서 ' + rm + '개를 하나씩 빼면 ' + ans + '개가 남아.',
+        ? '낱개 ' + ones + '개를 먼저 다 빼면 10. 그다음 십을 풀어서 ' + (rm - ones) + '개를 빼면 ' + ans + '!'
+        : '낱개 바구니에서 ' + rm + '개를 하나씩 빼면 ' + ans + '개가 남아. 십은 그대로 둬!',
       hintSpeech: borrow
-        ? '낱개를 다 빼면 10이 남아. 십을 낱개 열 개로 풀어서 ' + (rm - ones) + '개를 빼 보자.'
-        : '낱개 바구니에서 ' + rm + '개를 하나씩 빼 보자.',
+        ? '낱개를 다 빼면 10이 남아. 십을 몬스터볼 열 개로 풀어서 ' + (rm - ones) + '개를 빼 보자.'
+        : '낱개 바구니에서 ' + rm + '개를 하나씩 빼 보자. 십은 그대로 두면 돼.',
       ws: {
         type: 'frame',
         frames: [cells(10, 'base'), cells(ones, 'base')],
         labels: ['십 바구니', '낱개 바구니'],
         interactive: 'remove',
-        allowBreak: true
+        allowBreak: borrow,
+        remove: { target: rm, done: 0 }
       }
     };
     p.hintSteps = function () {
       var q = [];
-      var leftOnes = ones;
-      for (var i = 0; i < Math.min(rm, ones); i++) {
-        (function () {
-          q.push(function () {
-            for (var c = 9; c >= 0; c--) { if (p.ws.frames[1][c] === 'base') { p.ws.frames[1][c] = null; break; } }
-            leftOnes--;
-            renderWorkspace();
-            setReadout('10 + <b>' + leftOnes + '</b> = ' + (10 + leftOnes));
-          });
-        })();
+      var take = Math.min(rm, ones);
+      var tick = function (mk) {
+        var idx = -1;
+        for (var c = 9; c >= 0; c--) { if (p.ws.frames[1][c] === 'base') { idx = c; break; } }
+        if (idx < 0) return;
+        p.ws.frames[1][idx] = null;
+        p.ws.remove.done++;
+        renderWorkspace(); refreshLiveBig();
+        setReadout(mk ? mk() : '');
+      };
+      for (var i = 0; i < take; i++) {
+        q.push(function () {
+          tick(function () { return '낱개를 뺐어 · <b>' + p.ws.remove.done + '</b>/' + rm + '개'; });
+        });
       }
       if (borrow) {
         q.push(function () {
           p.ws.frames[0] = emptyFrame();
           p.ws.frames[1] = cells(10, 'base');
-          renderWorkspace();
-          setReadout('<span class="ten-done">십을 낱개 10개로 풀었어!</span>');
+          renderWorkspace(); refreshLiveBig();
+          setReadout('<span class="ten-done">십을 몬스터볼 10개로 풀었어!</span>');
           beep(660, 0.16, 0.06);
         });
-        for (var k = 0; k < 10 - ans; k++) {
-          (function (idx) {
-            q.push(function () {
-              for (var c = 9; c >= 0; c--) { if (p.ws.frames[1][c] === 'base') { p.ws.frames[1][c] = null; break; } }
-              renderWorkspace();
-              setReadout('<b>' + (10 - idx - 1) + '</b>개 남았어');
-            });
-          })(k);
+        for (var k = 0; k < rm - ones; k++) {
+          q.push(function () {
+            tick(function () { return '남은 <b>' + (total - p.ws.remove.done) + '</b>개 · ' + p.ws.remove.done + '/' + rm + '개 뺐어'; });
+          });
         }
       }
       q.push(function () { setReadout(total + ' - ' + rm + ' = <b>' + ans + '</b>'); });
@@ -661,7 +668,8 @@
         frames: [cells(10, 'base'), emptyFrame()],
         labels: ['십 바구니 (10)', '낱개 바구니'],
         interactive: 'add',
-        needFill: false
+        needFill: false,
+        limit: [10, n - 10]
       }
     };
     p.hintSteps = function () {
@@ -850,7 +858,7 @@
     fr.className = 'frame';
     fr.dataset.frame = String(f);
     var total = frameCount(p, f);
-    if (ws.frames[f].length === 10 && total === 10 && ws.type === 'frame' && ws.labels && ws.labels.length > 1) {
+    if (ws.type === 'frame' && ws.interactive === 'add' && ws.needFill && total === 10) {
       fr.classList.add('done');
     }
     for (var i = 0; i < 10; i++) {
@@ -861,7 +869,9 @@
       c.dataset.idx = String(i);
       c.setAttribute('data-testid', 'cell-' + f + '-' + i);
       var v = ws.frames[f][i];
-      if (ws.interactive !== 'none' && !session.solved) {
+      var tappable = ws.interactive !== 'none' && !session.solved
+        && !(ws.interactive === 'remove' && v !== 'base');
+      if (tappable) {
         c.classList.add('tap');
         c.setAttribute('aria-label', (f + 1) + '번 바구니 ' + (i + 1) + '칸');
       }
@@ -967,8 +977,10 @@
       tools.innerHTML =
         '<button type="button" class="plus" data-build="ten+">＋ 십 묶음 (10)</button>' +
         '<button type="button" data-build="one+">＋ 낱개 (1)</button>' +
+        '<button type="button" data-tool="undo">↩️ 되돌리기</button>' +
         '<button type="button" data-build="ten-">－ 십 묶음</button>' +
-        '<button type="button" data-build="one-">－ 낱개</button>';
+        '<button type="button" data-build="one-">－ 낱개</button>' +
+        '<button type="button" data-tool="reset">🔄 처음으로</button>';
       area.appendChild(tools);
     }
     return area;
@@ -979,18 +991,22 @@
     if (!p) return;
     var box = $('#workspace');
     box.innerHTML = '';
+    box.dataset.ball = BALL_BY_STAGE[p.stage] || 'poke';
     if (p.ws.type === 'frame') {
       for (var f = 0; f < p.ws.frames.length; f++) box.appendChild(renderFrame(p, f));
       if (p.ws.interactive === 'add' || p.ws.interactive === 'remove') {
         var tools = document.createElement('div');
         tools.className = 'ws-tools';
-        var html = '<button type="button" data-tool="reset">🔄 처음으로</button>';
-        if (p.ws.allowBreak) html = '<button type="button" data-tool="break" id="btn-break">🔟 십을 낱개로 풀기</button>' + html;
+        var html = '';
+        if (p.ws.allowBreak) html += '<button type="button" data-tool="break" id="btn-break">🔟 십을 낱개로 풀기</button>';
+        html += '<button type="button" data-tool="undo">↩️ 하나 되돌리기</button>';
+        html += '<button type="button" data-tool="reset">🔄 처음으로</button>';
         tools.innerHTML = html;
         box.appendChild(tools);
         $$('#workspace .ws-tools button').forEach(function (b) {
           b.addEventListener('click', function () {
             if (b.dataset.tool === 'reset') resetWorkspace();
+            else if (b.dataset.tool === 'undo') undo();
             else breakTen();
           });
         });
@@ -999,6 +1015,12 @@
       box.appendChild(renderBundle(p));
       $$('#workspace [data-build]').forEach(function (b) {
         b.addEventListener('click', function () { buildAdjust(b.dataset.build); });
+      });
+      $$('#workspace .ws-tools [data-tool]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (b.dataset.tool === 'reset') resetWorkspace();
+          else undo();
+        });
       });
     }
     updateReadout();
@@ -1009,6 +1031,21 @@
     if (!p) return;
     if (p.ws.type === 'frame' && p.ws.interactive === 'none') { setReadout(''); return; }
     if (p.ws.type === 'frame') {
+      if (p.ws.remove) {
+        var rem = p.ws.remove;
+        var leftToGo = Math.max(0, rem.target - rem.done);
+        var rmsg;
+        if (leftToGo > 0) {
+          rmsg = '빼기 <b>' + rem.target + '</b>개 중 ' + rem.done + '개 뺐어 · <b>' + leftToGo + '</b>개 더!';
+          if (p.ws.allowBreak && frameCount(p, 1) === 0 && frameCount(p, 0) > 0) {
+            rmsg += ' <span class="ten-done">→ 이제 십을 풀어 보자</span>';
+          }
+        } else {
+          rmsg = '<span class="ten-done">✅ ' + rem.target + '개 다 뺐어! 남은 수를 세고 확인을 누르자</span>';
+        }
+        setReadout(rmsg);
+        return;
+      }
       var f0 = frameCount(p, 0);
       var f1 = p.ws.frames.length > 1 ? frameCount(p, 1) : 0;
       var total = f0 + f1;
@@ -1044,7 +1081,8 @@
     box.innerHTML = '';
     var cap = document.createElement('p');
     cap.className = 'answer-cap';
-    cap.textContent = p.mode === 'choices' ? '정답을 골라 보세요!' : '만든 수를 확인해 보세요!';
+    cap.textContent = p.mode === 'choices' ? '정답을 골라 보세요!'
+      : (p.ws.remove ? '남은 수를 확인해 보세요!' : '만든 수를 확인해 보세요!');
     box.appendChild(cap);
     if (p.mode === 'choices') {
       choicesFor(p.answer).forEach(function (v) {
@@ -1059,7 +1097,7 @@
     } else {
       var live = document.createElement('div');
       live.className = 'live-answer';
-      live.innerHTML = '<small>지금 만든 수</small><b id="live-big">0</b>';
+      live.innerHTML = '<small>' + (p.ws.remove ? '남은 수' : '지금 만든 수') + '</small><b id="live-big">0</b>';
       box.appendChild(live);
       var val = p.ws.type === 'bundle'
         ? p.ws.build.tens * 10 + p.ws.build.ones
@@ -1081,39 +1119,121 @@
   }
 
   /* ---------------- 조작 ---------------- */
+  function pushHistory() {
+    var p = session && session.p;
+    if (!p) return;
+    if (!p.history) p.history = [];
+    var snap = { frames: null, build: null, removed: null };
+    if (p.ws.type === 'frame') snap.frames = p.ws.frames.map(function (fr) { return fr.slice(); });
+    if (p.ws.build) snap.build = { tens: p.ws.build.tens, ones: p.ws.build.ones };
+    if (p.ws.remove) snap.removed = p.ws.remove.done;
+    p.history.push(snap);
+    if (p.history.length > 40) p.history.shift();
+  }
+
+  function undo() {
+    var p = session && session.p;
+    if (!p || session.solved) return;
+    if (!p.history || !p.history.length) { bubble('되돌릴 게 없어!'); return; }
+    var snap = p.history.pop();
+    if (snap.frames) p.ws.frames = snap.frames.map(function (fr) { return fr.slice(); });
+    if (snap.build && p.ws.build) { p.ws.build.tens = snap.build.tens; p.ws.build.ones = snap.build.ones; }
+    if (p.ws.remove && snap.removed != null) p.ws.remove.done = snap.removed;
+    renderWorkspace(); refreshLiveBig();
+    bubble('한 번 되돌렸어!');
+    beep(520, 0.08, 0.04);
+  }
+
+  function wiggleFrame(idx) {
+    var fr = $('#workspace .frame[data-frame="' + idx + '"]');
+    if (!fr) return;
+    fr.classList.remove('wiggle');
+    void fr.offsetWidth;
+    fr.classList.add('wiggle');
+  }
+
+  function pulseCheck() {
+    var b = $('#btn-check');
+    if (!b) return;
+    b.classList.remove('pulse');
+    void b.offsetWidth;
+    b.classList.add('pulse');
+  }
+
   function onCellTap(f, i) {
     var p = session && session.p;
     if (!p || session.solved || p.ws.type !== 'frame') return;
-    var ws = p.ws;
-    if (ws.interactive === 'add') {
-      var v = ws.frames[f][i];
-      if (v === 'add') {
-        ws.frames[f][i] = null;
-        renderWorkspace(); refreshLiveBig();
-        beep(420, 0.08, 0.04);
-        return;
-      }
-      if (v) return;
-      if (ws.needFill && f === 1 && frameCount(p, 0) < 10) {
-        bubble('먼저 첫째 바구니를 10으로 가득 채워 보자!');
-        var fr = $('#workspace .frame[data-frame="0"]');
-        if (fr) { fr.classList.remove('wiggle'); void fr.offsetWidth; fr.classList.add('wiggle'); }
-        return;
-      }
-      ws.frames[f][i] = 'add';
-      renderWorkspace(); popCell(f, i); refreshLiveBig();
-      beep(700, 0.08, 0.04);
-    } else if (ws.interactive === 'remove') {
-      if (ws.frames[f][i] !== 'base') return;
-      if (f === 0) {
-        bubble('십은 통째로 있어. 아래 ‘십을 낱개로 풀기’를 눌러 보자!');
-        var bb = $('#btn-break');
-        if (bb) { bb.classList.remove('pulse'); void bb.offsetWidth; bb.classList.add('pulse'); }
-        return;
-      }
+    if (p.ws.interactive === 'add') addTap(f, i);
+    else if (p.ws.interactive === 'remove') removeTap(f, i);
+  }
+
+  function addTap(f, i) {
+    var p = session.p, ws = p.ws;
+    var v = ws.frames[f][i];
+    if (v === 'add') {
+      pushHistory();
       ws.frames[f][i] = null;
       renderWorkspace(); refreshLiveBig();
       beep(420, 0.08, 0.04);
+      return;
+    }
+    if (v) {
+      bubble('이미 있는 몬스터볼은 그대로 둬! 빈 칸을 눌러 보자.');
+      return;
+    }
+    if (ws.needFill && f === 1 && frameCount(p, 0) < 10) {
+      bubble('먼저 첫째 바구니를 10으로 가득 채워 보자!');
+      wiggleFrame(0);
+      return;
+    }
+    if (ws.limit && ws.limit[f] != null && frameCount(p, f) >= ws.limit[f]) {
+      bubble('필요한 만큼 다 담았어! 확인! 을 눌러 보자.');
+      pulseCheck();
+      return;
+    }
+    pushHistory();
+    ws.frames[f][i] = 'add';
+    renderWorkspace(); popCell(f, i); refreshLiveBig();
+    beep(700, 0.08, 0.04);
+  }
+
+  function removeTap(f, i) {
+    var p = session.p, ws = p.ws;
+    var rem = ws.remove || { target: 0, done: 0 };
+    if (f === 0) {
+      if (ws.allowBreak) {
+        if (frameCount(p, 1) > 0) {
+          bubble('낱개 몬스터볼 ' + frameCount(p, 1) + '개를 먼저 다 빼 보자! 그다음 십을 풀 수 있어.');
+          wiggleFrame(1);
+          return;
+        }
+        breakTen();
+        return;
+      }
+      bubble('이번엔 십은 그대로 두면 돼! 낱개 바구니에서 ' + rem.target + '개만 빼면 돼.');
+      wiggleFrame(1);
+      return;
+    }
+    if (ws.frames[f][i] !== 'base') return;
+    if (rem.done >= rem.target) {
+      bubble('이미 ' + rem.target + '개 다 뺐어! 확인! 을 눌러 보자.');
+      pulseCheck();
+      beep(300, 0.1, 0.04);
+      return;
+    }
+    pushHistory();
+    ws.frames[f][i] = null;
+    rem.done++;
+    renderWorkspace(); refreshLiveBig();
+    beep(420, 0.08, 0.04);
+    var left = rem.target - rem.done;
+    if (left <= 0) {
+      bubble('다 뺐어! 남은 몬스터볼을 세어 보고 확인! 을 눌러 보자 🎉');
+      beep(760, 0.12, 0.05);
+    } else if (ws.allowBreak && frameCount(p, 1) === 0 && frameCount(p, 0) > 0) {
+      bubble(rem.done + '개 뺐어! ' + left + '개 더 빼려면 십을 몬스터볼 10개로 풀어 보자.');
+    } else {
+      bubble(left + '개 더 빼자! (' + rem.done + '/' + rem.target + ')');
     }
   }
 
@@ -1122,13 +1242,16 @@
     if (!p || p.ws.type !== 'frame' || !p.ws.allowBreak || session.solved) return;
     if (frameCount(p, 1) > 0) {
       bubble('낱개를 먼저 다 빼고, 그다음 십을 풀어 보자!');
+      wiggleFrame(1);
       return;
     }
-    if (frameCount(p, 0) === 0) return;
+    if (frameCount(p, 0) === 0) { bubble('풀 십이 없어!'); return; }
+    pushHistory();
     p.ws.frames[0] = emptyFrame();
     p.ws.frames[1] = cells(10, 'base');
     renderWorkspace(); refreshLiveBig();
-    bubble('십을 낱개 10개로 풀었어! 이제 하나씩 빼 보자.');
+    var left = p.ws.remove ? Math.max(0, p.ws.remove.target - p.ws.remove.done) : 0;
+    bubble('십을 몬스터볼 10개로 풀었어!' + (left > 0 ? ' 이제 ' + left + '개 더 빼자.' : ''));
     beep(560, 0.16, 0.06);
   }
 
@@ -1141,18 +1264,26 @@
       p.ws.build.tens = 0;
       p.ws.build.ones = 0;
     }
+    if (p.ws.remove) p.ws.remove.done = 0;
+    p.history = [];
     renderWorkspace(); refreshLiveBig();
     bubble('처음부터 다시 해 보자!');
+    beep(500, 0.1, 0.04);
   }
 
   function buildAdjust(kind) {
     var p = session && session.p;
     if (!p || !p.ws.build || session.solved) return;
     var b = p.ws.build;
-    if (kind === 'ten+' && b.tens < 9) b.tens++;
-    else if (kind === 'ten-' && b.tens > 0) b.tens--;
-    else if (kind === 'one+' && b.ones < 9) b.ones++;
-    else if (kind === 'one-' && b.ones > 0) b.ones--;
+    var nt = b.tens, no = b.ones;
+    if (kind === 'ten+' && nt < 9) nt++;
+    else if (kind === 'ten-' && nt > 0) nt--;
+    else if (kind === 'one+' && no < 9) no++;
+    else if (kind === 'one-' && no > 0) no--;
+    if (nt === b.tens && no === b.ones) return;
+    pushHistory();
+    b.tens = nt;
+    b.ones = no;
     renderWorkspace(); refreshLiveBig();
     beep(660, 0.07, 0.04);
   }
@@ -1274,6 +1405,7 @@
     p.initialFrames = p.ws.type === 'frame' ? p.ws.frames.map(function (f) { return f.slice(); }) : null;
     session.stage = p.stage;
     session.p = p;
+    p.history = [];
     session.wrong = 0;
     session.solved = false;
     session.hinted = false;
@@ -1533,12 +1665,20 @@
       var map = {
         add87: function () { return makeCarryAdd(8, 7); },
         sub135: function () { return makeSub20(13, 5); },
+        sub185: function () { return makeSub20(18, 5); },
+        sub188: function () { return makeSub20(18, 8); },
+        sub112: function () { return makeSub20(11, 9); },
+        sub209: function () { return makeSub20(20 - 1, 9); },
         make7: function () { return makeMake(7); },
         count: function () { return makeCount(); },
         split: function () { return makeSplit(); },
+        combine: function () { return makeCombine(); },
+        sub1: function () { return makeSub1(); },
         make35: function () { return makeMakeTwo(); },
         twoadd: function () { return makeTwoAdd(); },
-        teen: function () { return makeTeen(); }
+        twosub: function () { return makeTwoSub(); },
+        teen: function () { return makeTeen(); },
+        twoplus: function () { return makeTwoPlus(); }
       };
       var f = map[name];
       if (!f) return null;
