@@ -1,0 +1,20 @@
+{
+  "name": "포켓몬 기초산수",
+  "short_name": "포켓몬 산수",
+  "description": "1부터 99까지, 10칸 바구니와 10묶음 블록으로 배우는 유치원 기초 산수",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fbf3de",
+  "theme_color": "#4f8f5f",
+  "categories": ["education", "kids", "games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
