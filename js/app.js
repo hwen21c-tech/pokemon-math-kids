@@ -1656,8 +1656,15 @@
     bind();
     renderHome();
     if ('serviceWorker' in navigator) {
+      // 네트워크 직통 갱신: sw.js 는 HTTP 캐시에서 읽지 않고(updateViaCache: 'none'), 열 때마다 새 버전을 확인한다.
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').catch(function () { /* 오프라인 캐시 미지원 */ });
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+          try { reg.update(); } catch (e) {}
+          setInterval(function () { try { reg.update(); } catch (e) {} }, 30 * 60 * 1000);
+          document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') { try { reg.update(); } catch (e) {} }
+          });
+        }).catch(function () { /* 오프라인 캐시 미지원 */ });
       });
     }
   }
